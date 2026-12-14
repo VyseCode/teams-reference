@@ -16,7 +16,7 @@ export function CalendarView({ ctx }: { ctx: ShellCtx }) {
     return { from: start.toISOString(), to: end.toISOString(), start };
   }, [offsetDays]);
   const calQ = useLiveQuery(() => apiGet<MeetingDTO[]>(`/api/calendar?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}&limit=100`), [range.from], 20000);
-  const meetings = calQ.data ?? [];
+  const meetings = useMemo(() => calQ.data ?? [], [calQ.data]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, MeetingDTO[]>();

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { apiGet, apiPost } from "@/lib/api-client";
-import { useLiveQuery } from "@/lib/hooks";
+import { useLiveQuery, useNow } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/domain/types";
 import { Avatar, Button, EmptyState, ErrorState, Field, Input, Modal, Pill, Select, Textarea } from "@/components/ui/primitives";
 import { IconPhone, IconPlus, IconVideo } from "@/components/icons";
@@ -17,7 +17,8 @@ export function CallsView({ ctx, nav }: { ctx: ShellCtx; nav: NavTarget }) {
   const [expandedId, setExpandedId] = useState<string | null>(nav.meetingId ?? null);
   const meetingsQ = useLiveQuery(() => apiGet<MeetingDTO[]>("/api/meetings?limit=50"), [], 15000);
   const meetings = meetingsQ.data ?? [];
-  const upcoming = meetings.filter(m => new Date(m.endsAt) >= new Date(Date.now() - 60 * 60 * 1000));
+  const now = useNow(30000);
+  const upcoming = meetings.filter(m => new Date(m.endsAt) >= new Date(now - 60 * 60 * 1000));
 
   return (
     <div className="flex min-w-0 flex-1 flex-col bg-bg-panel">

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiDelete, apiGet, apiPatch, apiPost, qs } from "@/lib/api-client";
 import { useLiveQuery } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/domain/types";
@@ -35,19 +35,19 @@ export function TeamsView({ ctx, nav, mobilePane, setMobilePane }: { ctx: ShellC
   const teams = teamsQ.data?.teams ?? [];
   const channels = teamsQ.data?.channels ?? [];
 
+  const navChannelId = nav.channelId ?? null;
+  const navTeamId = nav.teamId ?? null;
   useEffect(() => {
-    if (nav.channelId) { setSelectedChannelId(nav.channelId); setMobilePane(true); }
-    if (nav.teamId) setSelectedTeamId(nav.teamId);
-  }, [nav.channelId, nav.teamId, setMobilePane]);
+    if (!navChannelId && !navTeamId) return;
+    const t = setTimeout(() => {
+      if (navChannelId) { setSelectedChannelId(navChannelId); setMobilePane(true); }
+      if (navTeamId) setSelectedTeamId(navTeamId);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [navChannelId, navTeamId, setMobilePane]);
 
-  useEffect(() => {
-    if (!selectedChannelId && channels.length > 0) {
-      const first = channels.find(c => c.name.toLowerCase() === "general") ?? channels[0];
-      setSelectedChannelId(first.id); setSelectedTeamId(first.teamId);
-    }
-  }, [channels, selectedChannelId]);
-
-  const selectedChannel = channels.find(c => c.id === selectedChannelId) ?? null;
+  const defaultChannel = channels.find(c => c.name.toLowerCase() === "general") ?? channels[0] ?? null;
+  const selectedChannel = channels.find(c => c.id === selectedChannelId) ?? defaultChannel;
   const selectedTeam = teams.find(t => t.id === (selectedChannel?.teamId ?? selectedTeamId)) ?? null;
 
   function toggleTeam(id: string) {
@@ -531,7 +531,7 @@ function TeamModal({ ctx, open, onClose, team, onCreated }: { ctx: ShellCtx; ope
   const [privacy, setPrivacy] = useState(team?.privacy ?? "public");
   const [color, setColor] = useState(team?.color ?? "#5b5fc7");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (team) { setName(team.name); setDescription(team.description); setPrivacy(team.privacy); setColor(team.color); } }, [team]);
+  useEffect(() => { if (!team) return; const t = setTimeout(() => { setName(team.name); setDescription(team.description); setPrivacy(team.privacy); setColor(team.color); }, 0); return () => clearTimeout(t); }, [team]);
   async function submit() {
     setBusy(true);
     try {
@@ -570,7 +570,7 @@ function ChannelModal({ ctx, open, teamId, channel, onClose, onCreated }: { ctx:
   const [description, setDescription] = useState(channel?.description ?? "");
   const [type, setType] = useState(channel?.type ?? "standard");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (channel) { setName(channel.name); setDescription(channel.description); setType(channel.type); } }, [channel]);
+  useEffect(() => { if (!channel) return; const t = setTimeout(() => { setName(channel.name); setDescription(channel.description); setType(channel.type); }, 0); return () => clearTimeout(t); }, [channel]);
   async function submit() {
     setBusy(true);
     try {

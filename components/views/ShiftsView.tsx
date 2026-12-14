@@ -21,7 +21,7 @@ export function ShiftsView({ ctx }: { ctx: ShellCtx }) {
     () => effectiveTeamId ? apiGet<ShiftDTO[]>(`/api/shifts${qs({ teamId: effectiveTeamId, limit: 100 })}`) : Promise.resolve([] as ShiftDTO[]),
     [effectiveTeamId], 20000,
   );
-  const shifts = shiftsQ.data ?? [];
+  const shifts = useMemo(() => shiftsQ.data ?? [], [shiftsQ.data]);
   const byDay = useMemo(() => {
     const map = new Map<string, ShiftDTO[]>();
     for (const s of shifts) {

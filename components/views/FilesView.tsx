@@ -83,7 +83,7 @@ function AddFileModal({ ctx, open, onClose, onAdded, defaultChannelId }: { ctx: 
   const [channelId, setChannelId] = useState(defaultChannelId);
   const [busy, setBusy] = useState(false);
   const teamsQ = useLiveQuery(() => apiGet<{ teams: TeamDTO[]; channels: ChannelDTO[] }>("/api/teams"), [open], 60000);
-  const channels = teamsQ.data?.channels ?? [];
+  const channels = useMemo(() => teamsQ.data?.channels ?? [], [teamsQ.data]);
   const teamOf = useMemo(() => new Map(channels.map(c => [c.id, c.teamId])), [channels]);
 
   async function submit() {

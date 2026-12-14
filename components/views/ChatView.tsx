@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { apiGet, apiPatch, apiPost, qs } from "@/lib/api-client";
+import { useEffect, useRef, useState } from "react";
+import { apiDelete, apiGet, apiPatch, apiPost, qs } from "@/lib/api-client";
 import { useLiveQuery } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/domain/types";
-import { Avatar, Button, EmptyState, ErrorState, Field, IconButton, Input, Menu, MenuItem, Modal, Pill, Select, Textarea } from "@/components/ui/primitives";
+import { Avatar, Button, EmptyState, ErrorState, Field, IconButton, Input, Menu, MenuItem, Modal, Select, Textarea } from "@/components/ui/primitives";
 import { IconChat, IconChevronLeft, IconDotsH, IconEdit, IconPlus, IconReply, IconSend, IconSmile, IconTrash, IconUsers, IconX } from "@/components/icons";
 import type { NavTarget, ShellCtx } from "./AppShell";
 import { ListSkeleton, PaneHeader } from "./AppShell";
@@ -20,15 +20,15 @@ export function ChatView({ ctx, nav, mobilePane, setMobilePane }: { ctx: ShellCt
   const chatsQ = useLiveQuery(() => apiGet<ChatDTO[]>("/api/chats"), [], 15000);
   const chats = chatsQ.data ?? [];
 
+  const navChatId = nav.chatId ?? null;
   useEffect(() => {
-    if (nav.chatId) { setSelectedId(nav.chatId); setMobilePane(true); }
-  }, [nav.chatId, setMobilePane]);
+    if (navChatId) {
+      const t = setTimeout(() => { setSelectedId(navChatId); setMobilePane(true); }, 0);
+      return () => clearTimeout(t);
+    }
+  }, [navChatId, setMobilePane]);
 
-  useEffect(() => {
-    if (!selectedId && chats.length > 0) setSelectedId(chats[0].id);
-  }, [chats, selectedId]);
-
-  const selected = chats.find(c => c.id === selectedId) ?? null;
+  const selected = chats.find(c => c.id === selectedId) ?? chats[0] ?? null;
 
   return (
     <div className="flex min-w-0 flex-1">

@@ -9,7 +9,7 @@ globalCache.__teamspaceMongoose = cache;
 export async function connectDB(): Promise<typeof mongoose> {
   if (cache.conn) return cache.conn;
   if (!cache.promise) {
-    cache.promise = mongoose.connect(env.MONGODB_URI, { bufferCommands: false, maxPoolSize: 20 });
+    cache.promise = mongoose.connect(env().MONGODB_URI, { bufferCommands: false, maxPoolSize: 20 });
   }
   try {
     cache.conn = await cache.promise;
@@ -18,4 +18,8 @@ export async function connectDB(): Promise<typeof mongoose> {
     throw e;
   }
   return cache.conn;
+}
+
+export function dbName(): string {
+  return mongoose.connection.db?.databaseName ?? new URL(env().MONGODB_URI).pathname.replace(/^\//, "");
 }

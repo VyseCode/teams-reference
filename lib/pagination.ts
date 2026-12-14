@@ -35,3 +35,9 @@ export function cursorFilter(cursor: { createdAt: Date; id: string } | null) {
 export function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+export function clampPage(raw: string | null | undefined, def = 1, max = 10000): number {
+  const n = raw ? parseInt(raw, 10) : NaN;
+  if (Number.isNaN(n)) return def;
+  return Math.min(Math.max(n, 1), max);
+}

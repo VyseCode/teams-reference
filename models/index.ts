@@ -1,4 +1,4 @@
-import mongoose, { type InferSchemaType, type Model, Schema, Types } from "mongoose";
+import mongoose, { type Model, Schema, Types } from "mongoose";
 
 const oid = { type: Schema.Types.ObjectId, ref: "User", required: true, index: true } as const;
 
@@ -217,23 +217,25 @@ const approvalSchema = new Schema({
 approvalSchema.index({ teamId: 1, status: 1, createdAt: -1, _id: -1 });
 approvalSchema.index({ requesterId: 1, createdAt: -1 });
 
-function reg<T>(name: string, schema: Schema) {
-  return (mongoose.models[name] as Model<T> | undefined) ?? mongoose.model<T>(name, schema);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function reg(name: string, schema: Schema): Model<any> {
+  return ((mongoose.models[name] as Model<any> | undefined) ?? mongoose.model(name, schema)) as unknown as Model<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
-export const User = reg<InferSchemaType<typeof userSchema>>("User", userSchema);
-export const Team = reg<InferSchemaType<typeof teamSchema>>("Team", teamSchema);
-export const Member = reg<InferSchemaType<typeof memberSchema>>("Member", memberSchema);
-export const Channel = reg<InferSchemaType<typeof channelSchema>>("Channel", channelSchema);
-export const Post = reg<InferSchemaType<typeof postSchema>>("Post", postSchema);
-export const Chat = reg<InferSchemaType<typeof chatSchema>>("Chat", chatSchema);
-export const ChatMember = reg<InferSchemaType<typeof chatMemberSchema>>("ChatMember", chatMemberSchema);
-export const Message = reg<InferSchemaType<typeof messageSchema>>("Message", messageSchema);
-export const Meeting = reg<InferSchemaType<typeof meetingSchema>>("Meeting", meetingSchema);
-export const FileRec = reg<InferSchemaType<typeof fileSchema>>("FileRec", fileSchema);
-export const Activity = reg<InferSchemaType<typeof activitySchema>>("Activity", activitySchema);
-export const SavedPost = reg<InferSchemaType<typeof savedSchema>>("SavedPost", savedSchema);
-export const ChannelTab = reg<InferSchemaType<typeof channelTabSchema>>("ChannelTab", channelTabSchema);
-export const Praise = reg<InferSchemaType<typeof praiseSchema>>("Praise", praiseSchema);
-export const Shift = reg<InferSchemaType<typeof shiftSchema>>("Shift", shiftSchema);
-export const Approval = reg<InferSchemaType<typeof approvalSchema>>("Approval", approvalSchema);
+export const User = reg("User", userSchema);
+export const Team = reg("Team", teamSchema);
+export const Member = reg("Member", memberSchema);
+export const Channel = reg("Channel", channelSchema);
+export const Post = reg("Post", postSchema);
+export const Chat = reg("Chat", chatSchema);
+export const ChatMember = reg("ChatMember", chatMemberSchema);
+export const Message = reg("Message", messageSchema);
+export const Meeting = reg("Meeting", meetingSchema);
+export const FileRec = reg("FileRec", fileSchema);
+export const Activity = reg("Activity", activitySchema);
+export const SavedPost = reg("SavedPost", savedSchema);
+export const ChannelTab = reg("ChannelTab", channelTabSchema);
+export const Praise = reg("Praise", praiseSchema);
+export const Shift = reg("Shift", shiftSchema);
+export const Approval = reg("Approval", approvalSchema);
 export { Types };

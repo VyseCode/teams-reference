@@ -9,7 +9,9 @@ function ago(days: number, hours = 0): Date { return new Date(Date.now() - days 
 function inDays(days: number, hours = 0): Date { return new Date(Date.now() + days * DAY + hours * HOUR); }
 
 async function upsert(model: mongoose.Model<mongoose.Document>, seedKey: string, doc: Record<string, unknown>): Promise<string> {
-  await model.updateOne({ seedKey }, { $setOnInsert: { ...doc, seedKey } }, { upsert: true });
+  const { createdAt, updatedAt, ...rest } = doc as Record<string, unknown>;
+  void updatedAt;
+  await model.updateOne({ seedKey }, { $setOnInsert: { ...rest, seedKey, ...(createdAt ? { createdAt } : {}) } }, { upsert: true });
   const found = await model.findOne({ seedKey }).select("_id").lean();
   return String(found!._id);
 }

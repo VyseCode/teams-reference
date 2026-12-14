@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiGet, apiPatch, apiPost } from "@/lib/api-client";
 import { useLiveQuery } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/domain/types";
@@ -24,10 +24,17 @@ export function SettingsView({ ctx }: { ctx: ShellCtx }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const meKey = `${ctx.me.id}:${ctx.me.name}:${ctx.me.title}:${ctx.me.bio}:${ctx.me.statusMessage}:${ctx.me.presence}`;
+  const lastMeKey = useRef("");
   useEffect(() => {
-    setName(ctx.me.name); setTitle(ctx.me.title); setBio(ctx.me.bio);
-    setStatusMessage(ctx.me.statusMessage); setPresence(ctx.me.presence); setPrefs(ctx.me.preferences);
-  }, [ctx.me]);
+    if (lastMeKey.current === meKey) return;
+    lastMeKey.current = meKey;
+    const t = setTimeout(() => {
+      setName(ctx.me.name); setTitle(ctx.me.title); setBio(ctx.me.bio);
+      setStatusMessage(ctx.me.statusMessage); setPresence(ctx.me.presence); setPrefs(ctx.me.preferences);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [ctx.me, meKey]);
 
   const peopleQ = useLiveQuery(() => apiGet<PublicUser[]>("/api/users?limit=100"), [tab], 60000);
 

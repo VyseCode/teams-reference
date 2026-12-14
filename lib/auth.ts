@@ -6,7 +6,7 @@ import { connectDB } from "./db";
 import { User } from "../models";
 
 export const COOKIE_NAME = "teamspace_token";
-const secret = new TextEncoder().encode(env.JWT_SECRET);
+const secret = new TextEncoder().encode(env().JWT_SECRET);
 
 export interface SessionUser {
   id: string;

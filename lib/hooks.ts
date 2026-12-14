@@ -9,7 +9,7 @@ export function useLiveQuery<T>(loader: () => Promise<T>, deps: unknown[], inter
   const cancelled = useRef(false);
   const backoff = useRef(intervalMs);
   const loaderRef = useRef(loader);
-  loaderRef.current = loader;
+  useEffect(() => { loaderRef.current = loader; });
 
   const run = useCallback(async (silent: boolean) => {
     if (!silent) setLoading(true);

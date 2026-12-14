@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiGet, apiPatch, apiPost, qs } from "@/lib/api-client";
 import { useLiveQuery } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/domain/types";
-import { Avatar, Badge, Button, Divider, EmptyState, ErrorState, IconButton, Kbd, Menu, MenuItem, Modal, Pill, Skeleton, Toasts, type ToastItem } from "@/components/ui/primitives";
-import { IconActivity, IconBell, IconCalendar, IconChat, IconChevronDown, IconChevronRight, IconClipboard, IconFiles, IconFocus, IconHash, IconHelp, IconLock, IconLogo, IconPhone, IconPlus, IconSearch, IconSettings as _IconSettings, IconShift, IconTeams, IconUsers, IconX } from "@/components/icons";
+import { Avatar, Badge, Divider, IconButton, Kbd, Menu, MenuItem, Modal, Pill, Skeleton, Toasts, type ToastItem } from "@/components/ui/primitives";
+import { IconActivity, IconBell, IconCalendar, IconChat, IconChevronDown, IconChevronRight, IconClipboard, IconFiles, IconFocus, IconHash, IconHelp, IconLock, IconLogo, IconPhone, IconPlus, IconSearch, IconShift, IconTeams, IconUsers, IconX } from "@/components/icons";
 import { ChatView } from "./ChatView";
 import { TeamsView } from "./TeamsView";
 import { CalendarView } from "./CalendarView";
@@ -54,7 +54,7 @@ export function AppShell({ user, onUserChange, onLogout }: { user: PublicUser; o
 
   const navigate = useCallback((t: NavTarget) => {
     setNav(t); setSection(t.section); setMobilePane(true);
-    if (t.section !== "search") setSubmittedQ("");
+    setSubmittedQ("");
   }, []);
 
   const setPresence = useCallback(async (p: PublicUser["presence"], preset?: "focus" | "available") => {

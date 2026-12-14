@@ -6,7 +6,7 @@ export const registerSchema = z
   .object({
     email: z.string().trim().toLowerCase().email().max(254),
     name: z.string().trim().min(2).max(80),
-    password: z.string().min(8).max(128),
+    password: z.string().min(8).max(128).refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), { message: "Password must contain at least one letter and one digit" }),
   })
   .strict();
 
@@ -59,7 +59,7 @@ export const teamCreateSchema = z
     name: z.string().trim().min(2).max(100),
     description: z.string().trim().max(500).optional().default(""),
     privacy: z.enum(["public", "private"]).optional().default("public"),
-    color: z.string().trim().max(16).optional().default("#5b5fc7"),
+    color: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "color must be a 6-digit hex value").optional().default("#5b5fc7"),
   })
   .strict();
 
@@ -68,7 +68,7 @@ export const teamPatchSchema = z
     name: z.string().trim().min(2).max(100).optional(),
     description: z.string().trim().max(500).optional(),
     privacy: z.enum(["public", "private"]).optional(),
-    color: z.string().trim().max(16).optional(),
+    color: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "color must be a 6-digit hex value").optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: "No fields to update" });
@@ -131,7 +131,7 @@ export const chatCreateSchema = z
     name: z.string().trim().max(100).optional().default(""),
   })
   .strict()
-  .refine((v) => !!v.userId || (v.memberIds?.length ?? 0) >= 1, {
+  .refine((v) => !!v.userId || (v.memberIds?.length ?? 0) >= 2, {
     message: "Provide userId for a DM or memberIds for a group chat",
   });
 
@@ -257,3 +257,7 @@ export const approvalDecideSchema = z
   .strict();
 
 export const addMemberSchema = memberAddSchema;
+
+export const searchQuerySchema = z
+  .object({ q: z.string().trim().min(2).max(100) })
+  .strict();

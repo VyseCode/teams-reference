@@ -62,7 +62,7 @@ export interface ReactionGroup {
 }
 
 export function aggregateReactions(
-  reactions: { emoji: string; userId: unknown }[],
+  reactions: { emoji: string; userId: unknown }[] | undefined,
   meId: string,
 ): ReactionGroup[] {
   const map = new Map<string, ReactionGroup>();
@@ -74,5 +74,5 @@ export function aggregateReactions(
     if (uid === meId) g.mine = true;
     map.set(r.emoji, g);
   }
-  return [...map.values()];
+  return [...map.values()].sort((a, b) => b.count - a.count);
 }

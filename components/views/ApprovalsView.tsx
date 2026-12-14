@@ -26,7 +26,7 @@ export function ApprovalsView({ ctx }: { ctx: ShellCtx }) {
     () => effectiveTeamId ? apiGet<ApprovalDTO[]>(`/api/approvals${qs({ teamId: effectiveTeamId, limit: 50 })}`) : Promise.resolve([] as ApprovalDTO[]),
     [effectiveTeamId], 20000,
   );
-  const all = apprQ.data ?? [];
+  const all = useMemo(() => apprQ.data ?? [], [apprQ.data]);
   const items = useMemo(() => all.filter(a =>
     filter === "all" ? true : filter === "pending" ? a.status === "pending" : a.requester?.id === ctx.me.id,
   ), [all, filter, ctx.me.id]);
