@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+:root {
+  --bg-app: #f5f5f7;
+  --bg-rail: #ececf1;
+  --bg-panel: #ffffff;
+  --bg-panel-alt: #f8f8fa;
+  --bg-hover: #f0f0f5;
+  --bg-active: #e6e6f5;
+  --bg-input: #f3f3f6;
+  --text-primary: #242424;
+  --text-secondary: #616161;
+  --text-muted: #8a8886;
+  --text-on-accent: #ffffff;
+  --border-subtle: #e1e1e8;
+  --border-strong: #c9c9d4;
+  --accent: #5b5fc7;
+  --accent-hover: #4b4fb0;
+  --accent-soft: #ececf8;
+  --danger: #c50f1f;
+  --danger-soft: #fde7e9;
+  --success: #107c10;
+  --success-soft: #dff6dd;
+  --warning: #986f0b;
+  --warning-soft: #fff4ce;
+  --presence-available: #107c10;
+  --presence-busy: #c50f1f;
+  --presence-dnd: #c50f1f;
+  --presence-away: #986f0b;
+  --presence-offline: #8a8886;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --shadow-menu: 0 4px 16px rgba(0,0,0,.16), 0 0 2px rgba(0,0,0,.12);
+  --shadow-modal: 0 12px 40px rgba(0,0,0,.22), 0 0 2px rgba(0,0,0,.14);
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+[data-theme="dark"] {
+  --bg-app: #1b1b1f;
+  --bg-rail: #232329;
+  --bg-panel: #2b2b31;
+  --bg-panel-alt: #26262c;
+  --bg-hover: #34343c;
+  --bg-active: #3d3d52;
+  --bg-input: #232329;
+  --text-primary: #f5f5f5;
+  --text-secondary: #c8c8d0;
+  --text-muted: #9a9aa5;
+  --border-subtle: #3a3a44;
+  --border-strong: #4c4c5a;
+  --accent: #8b8fe8;
+  --accent-hover: #a5a8f0;
+  --accent-soft: #33335c;
+  --danger-soft: #4a1f24;
+  --success-soft: #1e3a1e;
+  --warning-soft: #3d3410;
+}
+@theme inline {
+  --color-bg-app: var(--bg-app);
+  --color-bg-rail: var(--bg-rail);
+  --color-bg-panel: var(--bg-panel);
+  --color-bg-panel-alt: var(--bg-panel-alt);
+  --color-bg-hover: var(--bg-hover);
+  --color-bg-active: var(--bg-active);
+  --color-bg-input: var(--bg-input);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-on-accent: var(--text-on-accent);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --font-sans: var(--font-sans);
+}
+html, body { height: 100%; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
+@keyframes ts-fade-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@keyframes ts-pop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+@keyframes ts-shimmer { from { background-position: -400px 0; } to { background-position: 400px 0; } }
+.ts-animate-in { animation: ts-fade-in 140ms ease-out; }
+.ts-animate-pop { animation: ts-pop 140ms ease-out; }
+.ts-skeleton {
+  background: linear-gradient(90deg, var(--bg-hover) 25%, var(--bg-active) 50%, var(--bg-hover) 75%);
+  background-size: 800px 100%;
+  animation: ts-shimmer 1.4s infinite linear;
+  border-radius: var(--radius-md);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-animate-in, .ts-animate-pop, .ts-skeleton { animation: none; }
+  * { transition: none !important; }
+}
