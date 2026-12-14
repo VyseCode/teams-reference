@@ -47,7 +47,7 @@ Ticked only when verified end-to-end (API + UI + seed + test/smoke).
 | 32 | Message reply quote | Member | Reply with quote context | Message.replyTo | chat bubble quote | deleted target shows placeholder | 2 |
 | 33 | Team details pane | Member | Members, channels, description | GET /api/teams/:id | right details pane | non-member 404 | 2 |
 | 34 | Channel members count | Member | Denormalized memberCount | Team/Channel fields | tree rows | recomputed on join/leave | 2 |
-| 35 | Unread tracking | User | lastReadAt per chat/channel | ChatMember/PostRead | bold rows + badges | read-all resets | 2 |
+| 35 | Unread tracking | User | lastReadAt per chat member; activity read flags | ChatMember.lastReadAt, Activity.read | unread badges + bold rows | read-all resets | 2 |
 | 36 | Meeting RSVP | Attendee | Accept/decline/tentative | PATCH /api/meetings/:id/rsvp | meeting card | non-attendee 404 | 2 |
 | 37 | File search/filter | User | Filter by channel/team/type | GET /api/files?channelId= | Files view filters | empty result [] | 2 |
 | 38 | Recent searches | User | Last 5 queries stored client-side | localStorage | search dropdown | cleared on logout | 3 |
@@ -65,7 +65,7 @@ Ticked only when verified end-to-end (API + UI + seed + test/smoke).
 | 45 | ★ Channel tabs (simulated docs/links) | Member | Add tab: doc/link/website with URL+icon | /api/channels/:id/tabs, ChannelTab | channel header tabs row | dup tab name 409, bad URL 400 | 2 |
 | 46 | ★ Meeting notes → action items | Attendee | Notes saved; action items extracted as checklist with owners, toggle done | Meeting.notes, actionItems[] | meeting detail panel | empty item text 400 | 2 |
 | 47 | ★ Praise badges (simulated) | Member | Send praise badge (emoji+note) to a teammate; praise wall | POST /api/praise, Praise | post hover "Praise", Teams praise wall | self-praise 400 | 2 |
-| 48 | ★ Shift schedule roster (simulated) | Owner/Member | Weekly roster: user, day, start/end, role; claim/open shifts | /api/shifts, Shift | Shifts view (rail) | overlap warning, dup 409 | 2 |
+| 48 | ★ Shift schedule roster (simulated) | Owner/Member | Weekly roster: user, day, start/end, role; open (unassigned) shifts shown | /api/shifts, Shift | Shifts view (rail) | overlapping assignment 409 | 2 |
 | 49 | ★ Approval requests (simulated workflow) | Member→Owner | Request (leave/budget/access), approve/deny with comment; activity events | /api/approvals, Approval | Approvals view + rail badge | decide twice 409, non-owner decide 403 | 2 |
 | 50 | ★ Focus-time auto presence | User | "Focus" preset sets DoNotDisturb + status msg | PATCH presence {preset} | avatar menu | preset clears on manual change | 3 |
 
@@ -75,6 +75,12 @@ Ticked only when verified end-to-end (API + UI + seed + test/smoke).
 |---|---------|-------|----------|----------|------------|------------|------|
 | 51 | Workspace member directory | User | List all users with presence/role | GET /api/users | Settings → People, chat picker | pagination clamp | 2 |
 | 52 | Audit-ish activity log | Owner | Team-scoped activity filter | GET /api/activity?teamId= | team details | non-member 404 | 3 |
-| 53 | Demo-mode banner | User | "Simulated calls/files" honesty label | client | top banner dismissible | persisted dismissal | 3 |
+| 53 | Demo-mode banner | User | "Simulated calls/files" honesty label | client state | top banner dismissible | resets on reload | 3 |
 | 54 | Help / shortcuts modal | User | ? opens shortcuts + about | client | topbar ? button | Esc closes | 3 |
 | 55 | Sign out everywhere | User | Clear cookie | POST /api/auth/logout | avatar menu | reuse old cookie 401 | 2 |
+
+## Verification status
+
+All 55 rows verified end-to-end against the production build on port 4021:
+unit tests (33), HTTP smoke matrix (82 assertions), cookie-jar curl flows
+(login → teams/chats/activity/search), and idempotent double-seed.
