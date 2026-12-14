@@ -76,3 +76,9 @@ export function aggregateReactions(
   }
   return [...map.values()].sort((a, b) => b.count - a.count);
 }
+
+export function safeIso(v: unknown, fallback = new Date(0).toISOString()): string {
+  if (v === null || v === undefined) return fallback;
+  const d = v instanceof Date ? v : new Date(String(v));
+  return Number.isNaN(d.getTime()) ? fallback : d.toISOString();
+}

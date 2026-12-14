@@ -13,8 +13,12 @@ async function req(method, path, body, opts = {}) {
   const jar = opts.jar === false ? "" : cookie;
   if (jar) headers.Cookie = jar;
   const res = await fetch(`${BASE}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  const setCookie = res.headers.get("set-cookie");
-  if (setCookie && opts.jar !== false) cookie = setCookie.split(";")[0];
+  if (opts.jar !== false) {
+    const all = typeof res.headers.getSetCookie === "function" ? res.headers.getSetCookie() : [];
+    const sessionCookie = all.find(x => x.startsWith("teamspace_token="));
+    if (sessionCookie) cookie = sessionCookie.split(";")[0];
+    else if (all.length > 0) cookie = all[0].split(";")[0];
+  }
   let json = null;
   try { json = await res.json(); } catch { /* empty */ }
   return { status: res.status, json, headers: res.headers };
@@ -42,7 +46,7 @@ r = await req("POST", "/api/auth/register", { name: "Dup", email, password }, { 
 assert(r.status === 409, "register duplicate email 409", `got ${r.status}`);
 r = await req("POST", "/api/auth/login", { email, password: "Wrong1234" }, { jar: false });
 assert(r.status === 401, "login wrong password 401", `got ${r.status}`);
-r = await req("POST", "/api/auth/login", { email, password }, { jar: false });
+r = await req("POST", "/api/auth/login", { email, password });
 assert(r.status === 200, "login 200", `got ${r.status}`);
 assert((r.headers.get("set-cookie") ?? "").includes("HttpOnly"), "login sets httpOnly cookie");
 r = await req("GET", "/api/auth/me");
@@ -68,7 +72,8 @@ assert(r.status === 400, "profile locked field 400", `got ${r.status}`);
 r = await req("POST", "/api/teams", { name: `Smoke Team ${Date.now()}`, description: "smoke", privacy: "public" });
 assert(r.status === 201, "create team 201", `got ${r.status} ${JSON.stringify(r.json)}`);
 const teamId = r.json.data.id;
-r = await req("POST", "/api/teams", { name: "Smoke Team dup check", description: "", privacy: "public" });
+r = await req("POST", "/api/teams", { name: `Smoke Team B ${Date.now()}`, description: "", privacy: "public" });
+assert(r.status === 201, "create second team 201", `got ${r.status} ${JSON.stringify(r.json)}`);
 const team2Id = r.json.data.id;
 r = await req("POST", `/api/teams/${teamId}/channels`, { name: "general", description: "smoke general" });
 assert(r.status === 201, "create channel 201", `got ${r.status}`);
@@ -158,7 +163,7 @@ assert(r.status === 200, "mark chat read");
 r = await req("DELETE", `/api/messages/${msgId}`);
 assert(r.status === 200, "delete message");
 r = await req("DELETE", `/api/messages/${msgId}`);
-assert(r.status === 404, "deleted message reads as 404", `got ${r.status}`);
+assert(r.status === 410, "deleted message reads as 410 Gone", `got ${r.status}`);
 
 // Meetings: schedule with maya, join, notes+action items, rsvp, leave
 const start = new Date(Date.now() + 3600_000).toISOString();

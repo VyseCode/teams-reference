@@ -2,7 +2,7 @@ import { Types } from "mongoose";
 import { connectDB } from "../db";
 import { badRequest, conflict, forbidden, gone, notFound } from "../errors";
 import { cursorFilter, decodeCursor, encodeCursor } from "../pagination";
-import { aggregateReactions, type PublicUser } from "../domain/types";
+import { aggregateReactions, safeIso, type PublicUser } from "../domain/types";
 import { chatCreateSchema, messageCreateSchema, messagePatchSchema, objectId, reactionSchema } from "../domain/validation";
 import { Chat, ChatMember, Message } from "../../models";
 import type { SessionUser } from "../auth";
@@ -32,9 +32,9 @@ async function chatDTO(chat: Record<string, unknown>, members: PublicUser[], meI
   return {
     id: String(chat._id), kind: String(chat.kind), name, members,
     otherUser: other,
-    lastMessageAt: chat.lastMessageAt ? new Date(chat.lastMessageAt as string).toISOString() : null,
+    lastMessageAt: chat.lastMessageAt ? safeIso(chat.lastMessageAt) : null,
     lastMessagePreview: String(chat.lastMessagePreview ?? ""), unreadCount: unread,
-    createdAt: new Date(chat.createdAt as string).toISOString(),
+    createdAt: safeIso(chat.createdAt),
   };
 }
 export async function listChats(session: SessionUser): Promise<ChatDTO[]> {
