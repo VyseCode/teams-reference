@@ -23,6 +23,8 @@ export function SettingsView({ ctx }: { ctx: ShellCtx }) {
   const [prefs, setPrefs] = useState(ctx.me.preferences);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
 
   const meKey = `${ctx.me.id}:${ctx.me.name}:${ctx.me.title}:${ctx.me.bio}:${ctx.me.statusMessage}:${ctx.me.presence}`;
   const lastMeKey = useRef("");
@@ -138,7 +140,7 @@ export function SettingsView({ ctx }: { ctx: ShellCtx }) {
                       <p className="truncate text-xs text-text-muted">{u.title || u.email}{u.statusMessage ? ` · ${u.statusMessage}` : ""}</p>
                     </div>
                     <Pill tone="neutral">{u.presence}</Pill>
-                    {u.id !== ctx.me.id ? <Button size="sm" variant="secondary" onClick={() => ctx.navigate({ section: "chat" })}>Message</Button> : null}
+                    {u.id !== ctx.me.id ? <Button size="sm" variant="secondary" onClick={() => void ctx.openDm(u.id)}>Message</Button> : null}
                   </div>
                 ))}
               </div>

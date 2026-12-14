@@ -182,6 +182,22 @@ export function Tabs({ tabs, active, onChange }: { tabs: { id: string; label: st
     </div>
   );
 }
+const COMPOSER_EMOJIS = ["👍", "❤️", "😂", "🎉", "👀", "🙏", "🚀", "💡", "🏆", "⭐", "🙌", "👋"];
+export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
+  return (
+    <span className="relative inline-flex">
+      <Menu open align="left" className="bottom-full top-auto mb-1 w-auto">
+        <span className="flex flex-wrap gap-0.5 p-1" role="menu" aria-label="Insert emoji">
+          {COMPOSER_EMOJIS.map(e => (
+            <button key={e} type="button" aria-label={`Insert ${e}`} onClick={() => onPick(e)}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-lg hover:bg-bg-hover">{e}</button>
+          ))}
+        </span>
+      </Menu>
+    </span>
+  );
+}
+
 export function formatTime(iso: string): string {
   const d = new Date(iso);
   const now = new Date();

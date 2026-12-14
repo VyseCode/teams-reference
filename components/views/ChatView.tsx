@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiDelete, apiGet, apiPatch, apiPost, qs } from "@/lib/api-client";
 import { useLiveQuery } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/domain/types";
-import { Avatar, Button, EmptyState, ErrorState, Field, IconButton, Input, Menu, MenuItem, Modal, Select, Textarea } from "@/components/ui/primitives";
+import { Avatar, Button, EmojiPicker, EmptyState, ErrorState, Field, IconButton, Input, Menu, MenuItem, Modal, Select, Textarea } from "@/components/ui/primitives";
 import { IconChat, IconChevronLeft, IconDotsH, IconEdit, IconPlus, IconReply, IconSend, IconSmile, IconTrash, IconUsers, IconX } from "@/components/icons";
 import type { NavTarget, ShellCtx } from "./AppShell";
 import { ListSkeleton, PaneHeader } from "./AppShell";
@@ -82,6 +82,7 @@ function ChatConversation({ ctx, chat, onBack }: { ctx: ShellCtx; chat: ChatDTO;
   const [editText, setEditText] = useState("");
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [showEmoji, setShowEmoji] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastCount = useRef(0);
 
@@ -130,7 +131,7 @@ function ChatConversation({ ctx, chat, onBack }: { ctx: ShellCtx; chat: ChatDTO;
       <PaneHeader title={title} subtitle={subtitle} actions={
         <>
           <span className="md:hidden"><IconButton label="Back to chat list" onClick={onBack}><IconChevronLeft size={20} /></IconButton></span>
-          {chat.kind === "dm" && chat.otherUser ? <Button size="sm" variant="secondary" onClick={() => ctx.navigate({ section: "calls", meetingId: undefined })}>Call (simulated)</Button> : null}
+          {chat.kind === "dm" && chat.otherUser ? <Button size="sm" variant="secondary" onClick={() => void ctx.startCall(chat.otherUser!.id)}>Call (simulated)</Button> : null}
         </>
       } />
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
@@ -204,7 +205,10 @@ function ChatConversation({ ctx, chat, onBack }: { ctx: ShellCtx; chat: ChatDTO;
           </div>
         ) : null}
         <div className="flex items-end gap-2">
-          <span className="pb-1 text-text-muted"><IconSmile size={20} /></span>
+          <span className="relative pb-1">
+            <IconButton label="Insert emoji" onClick={() => setShowEmoji(v => !v)} aria-expanded={showEmoji}><IconSmile size={20} /></IconButton>
+            {showEmoji ? <EmojiPicker onPick={e => { setDraft(d => `${d}${e}`); setShowEmoji(false); }} /> : null}
+          </span>
           <Textarea value={draft} onChange={e => setDraft(e.target.value)} rows={1} placeholder="Type a message…  (@Firstname to mention)"
             aria-label="Message" className="max-h-32 flex-1 resize-none"
             onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} />

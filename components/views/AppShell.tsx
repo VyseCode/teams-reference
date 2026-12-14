@@ -25,6 +25,8 @@ export interface ShellCtx {
   navigate: (t: NavTarget) => void;
   refreshMe: () => void;
   setPresence: (p: PublicUser["presence"], preset?: "focus" | "available") => Promise<void>;
+  openDm: (userId: string) => Promise<void>;
+  startCall: (userId: string) => Promise<void>;
 }
 
 const PRESENCE_LABELS: Record<string, string> = { available: "Available", busy: "Busy", dnd: "Do not disturb", away: "Away", offline: "Appear offline" };
@@ -94,7 +96,25 @@ export function AppShell({ user, onUserChange, onLogout }: { user: PublicUser; o
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
-  const ctx: ShellCtx = useMemo(() => ({ me, toast, navigate, refreshMe, setPresence }), [me, toast, navigate, refreshMe, setPresence]);
+  const openDm = useCallback(async (userId: string) => {
+    try {
+      const chat = await apiPost<{ id: string }>("/api/chats", { userId });
+      navigate({ section: "chat", chatId: chat.id });
+    } catch (e) { toast("error", e instanceof Error ? e.message : "Could not open chat"); }
+  }, [navigate, toast]);
+
+  const startCall = useCallback(async (userId: string) => {
+    try {
+      const start = new Date(Date.now() + 60_000).toISOString();
+      const end = new Date(Date.now() + 30 * 60_000).toISOString();
+      const meeting = await apiPost<{ id: string }>("/api/meetings", { title: "Call (simulated)", startsAt: start, endsAt: end, attendeeIds: [userId] });
+      await apiPost(`/api/meetings/${meeting.id}/join`);
+      navigate({ section: "calls", meetingId: meeting.id });
+      toast("success", "Call started (simulated presence — no audio or video)");
+    } catch (e) { toast("error", e instanceof Error ? e.message : "Could not start call"); }
+  }, [navigate, toast]);
+
+  const ctx: ShellCtx = useMemo(() => ({ me, toast, navigate, refreshMe, setPresence, openDm, startCall }), [me, toast, navigate, refreshMe, setPresence, openDm, startCall]);
 
   const railItems: { id: Section; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: "activity", label: "Activity", icon: <IconActivity size={22} />, badge: unread },

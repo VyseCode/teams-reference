@@ -50,7 +50,11 @@ export const profilePatchSchema = z
 export const passwordChangeSchema = z
   .object({
     currentPassword: z.string().min(1).max(128),
-    newPassword: z.string().min(8).max(128),
+    newPassword: z
+      .string()
+      .min(8)
+      .max(128)
+      .refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), { message: "Password must contain at least one letter and one digit" }),
   })
   .strict();
 

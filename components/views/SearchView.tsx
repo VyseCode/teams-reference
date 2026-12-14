@@ -70,7 +70,7 @@ export function SearchView({ ctx, query, onClose }: { ctx: ShellCtx; query: stri
               <section aria-label="People">
                 <SectionTitle icon={<IconUsers size={15} />} label="People" />
                 {result.users.map(u => (
-                  <button key={u.id} type="button" onClick={() => ctx.navigate({ section: "chat" })} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-bg-hover">
+                  <button key={u.id} type="button" onClick={() => void ctx.openDm(u.id)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-bg-hover">
                     <Avatar name={u.name} id={u.id} size={34} presence={u.presence} />
                     <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-text-primary">{u.name}</span><span className="block truncate text-xs text-text-muted">{u.title || u.email}</span></span>
                     <Pill tone="neutral">{u.presence}</Pill>

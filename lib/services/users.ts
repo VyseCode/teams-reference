@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "../db";
 import { badRequest, conflict, notFound, unauthorized } from "../errors";
 import { publicUser, type PublicUser } from "../domain/types";
-import { loginSchema, presenceSchema, profilePatchSchema, registerSchema } from "../domain/validation";
+import { loginSchema, passwordChangeSchema, presenceSchema, profilePatchSchema, registerSchema } from "../domain/validation";
 import { User } from "../../models";
 import { signToken, setSessionCookie, type SessionUser } from "../auth";
 
@@ -68,6 +68,18 @@ export async function updateProfile(session: SessionUser, raw: unknown): Promise
   const doc = await User.findByIdAndUpdate(session.id, { $set: patch }, { new: true }).lean();
   if (!doc) throw notFound("User not found");
   return publicUser(doc as Record<string, unknown>);
+}
+export async function changePassword(session: SessionUser, raw: unknown): Promise<{ changed: boolean }> {
+  await connectDB();
+  const v = passwordChangeSchema.parse(raw);
+  const doc = await User.findById(session.id).select("+passwordHash").lean();
+  if (!doc) throw notFound("User not found");
+  const okPw = await bcrypt.compare(v.currentPassword, String(doc.passwordHash));
+  if (!okPw) throw unauthorized("Current password is incorrect");
+  if (v.newPassword === v.currentPassword) throw badRequest("New password must differ from the current password");
+  const passwordHash = await bcrypt.hash(v.newPassword, 12);
+  await User.updateOne({ _id: session.id }, { $set: { passwordHash } });
+  return { changed: true };
 }
 export async function findUsersByIds(ids: string[]): Promise<Map<string, PublicUser>> {
   await connectDB();

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiDelete, apiGet, apiPatch, apiPost, qs } from "@/lib/api-client";
 import { useLiveQuery } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/domain/types";
-import { Avatar, Button, Divider, EmptyState, ErrorState, Field, IconButton, Input, Menu, MenuItem, Modal, Pill, Select, Textarea } from "@/components/ui/primitives";
+import { Avatar, Button, Divider, EmojiPicker, EmptyState, ErrorState, Field, IconButton, Input, Menu, MenuItem, Modal, Pill, Select, Textarea } from "@/components/ui/primitives";
 import { IconAward, IconBookmark, IconChevronDown, IconChevronLeft, IconChevronRight, IconDotsH, IconEdit, IconHash, IconLink, IconLock, IconPin, IconPlus, IconReply, IconSend, IconSmile, IconTeams, IconTrash, IconUsers, IconX } from "@/components/icons";
 import type { NavTarget, ShellCtx } from "./AppShell";
 import { ListSkeleton, PaneHeader } from "./AppShell";
@@ -153,6 +153,7 @@ function ChannelPosts({ ctx, team, channel, onBack, onShowDetails, onEditChannel
   const [editText, setEditText] = useState("");
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [showEmoji, setShowEmoji] = useState(false);
   const [tabFilter, setTabFilter] = useState<string>("posts");
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastCount = useRef(0);
@@ -322,7 +323,10 @@ function ChannelPosts({ ctx, team, channel, onBack, onShowDetails, onEditChannel
               </div>
             ) : null}
             <div className="flex items-end gap-2">
-              <span className="pb-1 text-text-muted"><IconSmile size={20} /></span>
+              <span className="relative pb-1">
+                <IconButton label="Insert emoji" onClick={() => setShowEmoji(v => !v)} aria-expanded={showEmoji}><IconSmile size={20} /></IconButton>
+                {showEmoji ? <EmojiPicker onPick={e => { setDraft(d => `${d}${e}`); setShowEmoji(false); }} /> : null}
+              </span>
               <Textarea value={draft} onChange={e => setDraft(e.target.value)} rows={2} placeholder={`Post in #${channel.name}…  (@Firstname to mention)`}
                 aria-label="New post" className="max-h-32 flex-1 resize-none"
                 onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} />
