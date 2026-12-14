@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerSchema, loginSchema, presenceSchema, profilePatchSchema, teamCreateSchema, channelCreateSchema, postCreateSchema, reactionSchema, chatCreateSchema, meetingCreateSchema, notesSchema, fileCreateSchema, tabCreateSchema, praiseCreateSchema, shiftCreateSchema, approvalCreateSchema, approvalDecideSchema, searchQuerySchema } from "../../lib/domain/validation";
+import { registerSchema, loginSchema, passwordChangeSchema, presenceSchema, profilePatchSchema, teamCreateSchema, channelCreateSchema, postCreateSchema, reactionSchema, chatCreateSchema, meetingCreateSchema, notesSchema, fileCreateSchema, tabCreateSchema, praiseCreateSchema, shiftCreateSchema, approvalCreateSchema, approvalDecideSchema, searchQuerySchema } from "../../lib/domain/validation";
 import { clampLimit, clampPage, encodeCursor, decodeCursor, escapeRegex } from "../../lib/pagination";
 import { aggregateReactions, initials, hueFor, publicUser } from "../../lib/domain/types";
 
@@ -152,4 +152,15 @@ test("initials + hue deterministic", () => {
   assert.equal(initials("madonna"), "M");
   assert.equal(hueFor("maya"), hueFor("maya"));
   assert.ok(hueFor("maya") >= 0 && hueFor("maya") < 360);
+});
+test("password change: valid payload passes", () => {
+  assert.ok(passwordChangeSchema.parse({ currentPassword: "Demo1234!", newPassword: "NewPass123" }));
+});
+test("password change: weak new password rejected", () => {
+  assert.throws(() => passwordChangeSchema.parse({ currentPassword: "Demo1234!", newPassword: "short" }));
+  assert.throws(() => passwordChangeSchema.parse({ currentPassword: "Demo1234!", newPassword: "onlyletters" }));
+  assert.throws(() => passwordChangeSchema.parse({ currentPassword: "Demo1234!", newPassword: "12345678" }));
+});
+test("password change: unknown field rejected (strict)", () => {
+  assert.throws(() => passwordChangeSchema.parse({ currentPassword: "Demo1234!", newPassword: "NewPass123", email: "x@y.test" }));
 });

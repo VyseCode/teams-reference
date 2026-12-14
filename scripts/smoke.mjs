@@ -68,6 +68,20 @@ assert(r.status === 200 && r.json.data.title === "Smoke Lead", "profile patch");
 r = await req("PATCH", "/api/users/me", { email: "evil@x.test" });
 assert(r.status === 400, "profile locked field 400", `got ${r.status}`);
 
+// Change password: wrong current 401, weak new 400, same-as-current 400, then rotate + verify
+r = await req("POST", "/api/users/me", { currentPassword: "Wrong1234", newPassword: "Rotated123" });
+assert(r.status === 401, "change password wrong current 401", `got ${r.status}`);
+r = await req("POST", "/api/users/me", { currentPassword: password, newPassword: "weak" });
+assert(r.status === 400, "change password weak new 400", `got ${r.status}`);
+r = await req("POST", "/api/users/me", { currentPassword: password, newPassword: password });
+assert(r.status === 400, "change password same-as-current 400", `got ${r.status}`);
+r = await req("POST", "/api/users/me", { currentPassword: password, newPassword: "Rotated123" });
+assert(r.status === 200 && r.json.data.changed === true, "change password 200", `got ${r.status}`);
+r = await req("POST", "/api/auth/login", { email, password }, { jar: false });
+assert(r.status === 401, "old password rejected after rotation 401", `got ${r.status}`);
+r = await req("POST", "/api/auth/login", { email, password: "Rotated123" });
+assert(r.status === 200, "login with rotated password 200", `got ${r.status}`);
+
 // Teams + channels
 r = await req("POST", "/api/teams", { name: `Smoke Team ${Date.now()}`, description: "smoke", privacy: "public" });
 assert(r.status === 201, "create team 201", `got ${r.status} ${JSON.stringify(r.json)}`);

@@ -61,6 +61,15 @@ export function SettingsView({ ctx }: { ctx: ShellCtx }) {
     catch (e) { setError(e instanceof Error ? e.message : "Could not save preferences"); }
     finally { setBusy(false); }
   }
+  async function changePassword() {
+    setBusy(true); setError(null);
+    try {
+      await apiPost("/api/users/me", { currentPassword, newPassword });
+      setCurrentPassword(""); setNewPassword("");
+      ctx.toast("success", "Password changed");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not change password"); }
+    finally { setBusy(false); }
+  }
   async function signOut() {
     try { await apiPost("/api/auth/logout"); } catch { /* ignore */ }
     window.location.reload();
@@ -106,6 +115,12 @@ export function SettingsView({ ctx }: { ctx: ShellCtx }) {
               </div>
               <p className="text-sm text-text-secondary">Focus time sets your presence to <span className="font-semibold text-text-primary">Do not disturb</span> with the message “Focusing — please ping later”. Changing presence manually clears the preset.</p>
               <Divider />
+              <div className="flex flex-col gap-3 rounded-lg border border-border-subtle px-4 py-3">
+                <div><p className="text-sm font-medium text-text-primary">Change password</p><p className="text-xs text-text-muted">At least 8 characters with a letter and a number. Your current session stays signed in.</p></div>
+                <Field label="Current password" htmlFor="set-current-password"><Input id="set-current-password" type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} autoComplete="current-password" /></Field>
+                <Field label="New password" htmlFor="set-new-password"><Input id="set-new-password" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} autoComplete="new-password" /></Field>
+                <div className="flex justify-end"><Button size="sm" onClick={() => void changePassword()} loading={busy} disabled={!currentPassword || !newPassword}>Change password</Button></div>
+              </div>
               <div className="flex items-center justify-between rounded-lg border border-border-subtle px-4 py-3">
                 <div><p className="text-sm font-medium text-text-primary">Session</p><p className="text-xs text-text-muted">Signed in as {ctx.me.email} · httpOnly cookie session</p></div>
                 <Button variant="secondary" size="sm" onClick={() => void signOut()}><IconLogout size={15} /> Sign out</Button>
