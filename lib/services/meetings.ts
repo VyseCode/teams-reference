@@ -1,7 +1,7 @@
 import { connectDB } from "../db";
-import { badRequest, conflict, forbidden, notFound } from "../errors";
+import { badRequest, forbidden, notFound } from "../errors";
 import { meetingCreateSchema, meetingPatchSchema, notesSchema, objectId, rsvpSchema } from "../domain/validation";
-import { Channel, Meeting, Team } from "../../models";
+import { Channel, Meeting } from "../../models";
 import type { SessionUser } from "../auth";
 import { publish } from "../events";
 import { findUsersByIds } from "./users";
@@ -186,4 +186,3 @@ export async function listCalendar(session: SessionUser, opts: { from?: string |
   const docs = await Meeting.find(filter).sort({ startsAt: 1, _id: 1 }).limit(opts.limit).lean();
   return hydrateMeetings(docs as Record<string, unknown>[], session.id);
 }
-export { conflict as _conflictMeetings, Team as _TeamMeetings };

@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { connectDB } from "../db";
-import { badRequest, forbidden, gone, notFound } from "../errors";
+import { forbidden, gone, notFound } from "../errors";
 import { cursorFilter, decodeCursor, encodeCursor } from "../pagination";
 import { aggregateReactions, type PublicUser } from "../domain/types";
 import { objectId, postCreateSchema, postPatchSchema, reactionSchema } from "../domain/validation";
@@ -163,4 +163,3 @@ export async function getPinnedPosts(session: SessionUser, channelId: string) {
   const docs = await Post.find({ channelId, pinned: true, deletedAt: null }).sort({ createdAt: -1 }).limit(20).lean();
   return hydrate(docs as Record<string, unknown>[], session.id);
 }
-export { badRequest as _badRequestPosts };

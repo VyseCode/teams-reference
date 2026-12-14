@@ -4,7 +4,7 @@ import { apiGet, apiPatch, apiPost, qs } from "@/lib/api-client";
 import { useLiveQuery } from "@/lib/hooks";
 import { Avatar, Button, EmptyState, ErrorState, Field, Input, Modal, Pill, Select, Textarea } from "@/components/ui/primitives";
 import { IconCheck, IconClipboard, IconPlus, IconX } from "@/components/icons";
-import type { NavTarget, ShellCtx } from "./AppShell";
+import type { ShellCtx } from "./AppShell";
 import { ListSkeleton, PaneHeader } from "./AppShell";
 import { formatTime } from "@/components/ui/primitives";
 
@@ -143,4 +143,3 @@ function DecideModal({ ctx, approval, onClose, onDecided }: { ctx: ShellCtx; app
     </Modal>
   );
 }
-export type { NavTarget as _NavApprovals };

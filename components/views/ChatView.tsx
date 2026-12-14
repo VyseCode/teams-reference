@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { apiDelete, apiGet, apiPatch, apiPost, qs } from "@/lib/api-client";
+import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api-client";
 import { useLiveQuery } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/domain/types";
 import { Avatar, Button, EmojiPicker, EmptyState, ErrorState, Field, IconButton, Input, Menu, MenuItem, Modal, Select, Textarea } from "@/components/ui/primitives";
@@ -284,4 +284,3 @@ function NewChatModal({ ctx, open, onClose, onCreated }: { ctx: ShellCtx; open: 
     </Modal>
   );
 }
-export { qs as _qsChat };

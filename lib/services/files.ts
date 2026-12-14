@@ -1,7 +1,7 @@
 import { connectDB } from "../db";
-import { notFound } from "../errors";
+import { forbidden, notFound } from "../errors";
 import { fileCreateSchema, objectId } from "../domain/validation";
-import { FileRec } from "../../models";
+import { FileRec, Member } from "../../models";
 import type { SessionUser } from "../auth";
 import { publish } from "../events";
 import { findUsersByIds } from "./users";
@@ -33,7 +33,6 @@ export async function listFiles(session: SessionUser, opts: { channelId?: string
   if (opts.channelId) { objectId.parse(opts.channelId); await getChannel(session, opts.channelId); filter.channelId = opts.channelId; }
   else if (opts.teamId) { objectId.parse(opts.teamId); await requireTeamMember(opts.teamId, session.id); filter.teamId = opts.teamId; }
   else {
-    const { Member } = await import("../../models");
     const memberships = await Member.find({ userId: session.id }).select("teamId").lean();
     filter.teamId = { $in: memberships.map(m => String(m.teamId)) };
   }
@@ -50,7 +49,6 @@ export async function createFile(session: SessionUser, raw: unknown): Promise<Fi
   } else if (v.teamId) {
     await requireTeamMember(v.teamId, session.id);
   } else {
-    const { Member } = await import("../../models");
     const first = await Member.findOne({ userId: session.id }).select("teamId").lean();
     if (!first) throw notFound("Join a team before adding files");
     teamId = String(first.teamId);
@@ -71,7 +69,6 @@ export async function deleteFile(session: SessionUser, fileId: string): Promise<
   if (!f) throw notFound("File not found");
   if (f.teamId) await requireTeamMember(String(f.teamId), session.id);
   if (String(f.uploadedBy) !== session.id) {
-    const { forbidden } = await import("../errors");
     throw forbidden("Only the uploader can delete this file");
   }
   await FileRec.deleteOne({ _id: fileId });

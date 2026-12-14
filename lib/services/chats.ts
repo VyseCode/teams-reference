@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { connectDB } from "../db";
-import { badRequest, conflict, forbidden, gone, notFound } from "../errors";
+import { badRequest, forbidden, gone, notFound } from "../errors";
 import { cursorFilter, decodeCursor, encodeCursor } from "../pagination";
 import { aggregateReactions, safeIso, type PublicUser } from "../domain/types";
 import { chatCreateSchema, messageCreateSchema, messagePatchSchema, objectId, reactionSchema } from "../domain/validation";
@@ -78,7 +78,7 @@ export async function createChat(session: SessionUser, raw: unknown): Promise<Ch
     // Find existing DM containing exactly these two members.
     const myChats = await ChatMember.find({ userId: session.id }).select("chatId").lean();
     const myChatIds = myChats.map(m => String(m.chatId));
-    const candidates = await Chat.find({ _id: { $in: myChatIds }, kind: "dm" }).select("_id").lean();
+    const candidates = await Chat.find({ _id: { $in: myChatIds }, kind: "dm" }).lean();
     for (const cand of candidates) {
       const members = await ChatMember.find({ chatId: cand._id }).select("userId").lean();
       const ids = members.map(m => String(m.userId)).sort();
@@ -203,4 +203,3 @@ export async function markChatRead(session: SessionUser, chatId: string): Promis
   await ChatMember.updateOne({ chatId, userId: session.id }, { $set: { lastReadAt: new Date() } });
   return { read: true };
 }
-export { conflict as _conflictChats };

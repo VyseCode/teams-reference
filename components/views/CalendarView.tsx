@@ -2,8 +2,8 @@
 import { useMemo, useState } from "react";
 import { apiGet } from "@/lib/api-client";
 import { useLiveQuery } from "@/lib/hooks";
-import { Avatar, Button, EmptyState, ErrorState, Pill } from "@/components/ui/primitives";
-import { IconCalendar, IconVideo } from "@/components/icons";
+import { Button, EmptyState, ErrorState, Pill } from "@/components/ui/primitives";
+import { IconCalendar } from "@/components/icons";
 import type { ShellCtx } from "./AppShell";
 import { ListSkeleton, PaneHeader } from "./AppShell";
 import { MeetingCard, type MeetingDTO } from "./MeetingCard";
@@ -62,4 +62,3 @@ export function CalendarView({ ctx }: { ctx: ShellCtx }) {
     </div>
   );
 }
-export { Avatar as _AvatarCal, IconVideo as _IconVideoCal };

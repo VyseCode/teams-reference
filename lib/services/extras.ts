@@ -1,7 +1,7 @@
 import { connectDB } from "../db";
 import { badRequest, conflict, forbidden, notFound } from "../errors";
 import { approvalCreateSchema, approvalDecideSchema, objectId, praiseCreateSchema, shiftCreateSchema, tabCreateSchema } from "../domain/validation";
-import { Approval, Channel, ChannelTab, Praise, Shift } from "../../models";
+import { Approval, ChannelTab, Member, Praise, Shift } from "../../models";
 import type { SessionUser } from "../auth";
 import { publish } from "../events";
 import { findUsersByIds } from "./users";
@@ -150,7 +150,6 @@ export async function createApproval(session: SessionUser, raw: unknown): Promis
   const v = approvalCreateSchema.parse(raw);
   await requireTeamMember(v.teamId, session.id);
   const doc = await Approval.create({ teamId: v.teamId, requesterId: session.id, kind: v.kind, title: v.title, details: v.details, status: "pending" });
-  const { Member } = await import("../../models");
   const owners = await Member.find({ teamId: v.teamId, role: "owner" }).select("userId").lean();
   const targets = owners.map(o => String(o.userId)).filter(id => id !== session.id);
   if (targets.length) {
@@ -179,4 +178,3 @@ export async function decideApproval(session: SessionUser, approvalId: string, r
   const [dto] = await hydrateApprovals([doc as Record<string, unknown>]);
   return dto;
 }
-export { Channel as _ChannelExtras };

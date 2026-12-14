@@ -1,6 +1,6 @@
 import { connectDB } from "../db";
 import { escapeRegex } from "../pagination";
-import { Channel, FileRec, Meeting, Message, Post, Team, User } from "../../models";
+import { Channel, ChatMember, FileRec, Meeting, Message, Post, Team, User } from "../../models";
 import type { SessionUser } from "../auth";
 import { findUsersByIds } from "./users";
 import { Member } from "../../models";
@@ -21,7 +21,6 @@ export async function searchAll(session: SessionUser, rawQ: string) {
     Meeting.find({ title: rx, $or: [{ organizerId: session.id }, { "attendees.userId": session.id }] }).select("title startsAt").sort({ startsAt: 1 }).limit(10).lean(),
   ]);
   // Filter messages to chats the user belongs to.
-  const { ChatMember } = await import("../../models");
   const myChats = await ChatMember.find({ userId: session.id }).select("chatId").lean();
   const myChatIds = new Set(myChats.map(m => String(m.chatId)));
   const visibleMessages = messages.filter(m => myChatIds.has(String(m.chatId)));

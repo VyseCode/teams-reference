@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import { apiGet, qs } from "@/lib/api-client";
-import type { PublicUser } from "@/lib/domain/types";
 import { Avatar, Button, EmptyState, ErrorState, IconButton, Pill } from "@/components/ui/primitives";
 import { IconChat, IconDoc, IconHash, IconSearch, IconTeams, IconUsers, IconVideo, IconX } from "@/components/icons";
 import type { ShellCtx } from "./AppShell";
@@ -156,4 +155,3 @@ export function SearchView({ ctx, query, onClose }: { ctx: ShellCtx; query: stri
 function SectionTitle({ icon, label }: { icon: React.ReactNode; label: string }) {
   return <h2 className="mb-1 flex items-center gap-1.5 px-3 text-[11px] font-bold uppercase tracking-wide text-text-muted">{icon} {label}</h2>;
 }
-export type { PublicUser as _SearchPublicUser };
