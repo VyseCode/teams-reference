@@ -18,7 +18,7 @@ A full workspace collaboration app: teams and channels with threaded posts, dire
 - **Files** — simulated file metadata per channel/team (name, size, type, uploader); add/delete; honest "simulated" labeling.
 - **Activity** — mentions, invites, praise, approval decisions; unread badge, mark-all-read, deep links; Saved tab for bookmarked posts.
 - **Search** — global search across people, teams, channels, posts, chats, files, meetings; regex-escaped, min 2 chars, recent searches remembered.
-- **Settings** — profile (name/title/bio/status), presence, notification preferences, people directory, sign out.
+- **Settings** — profile (name/title/bio/status), presence, notification preferences, people directory, change password, sign out.
 
 ### Creative enhancements
 1. **Channel tabs (simulated docs/links)** — pin doc/link/website/list tabs to a channel header; each opens a simulated embed panel. Duplicate names rejected.
@@ -96,6 +96,7 @@ Envelope: success `{ ok: true, data, meta? }`, failure `{ ok: false, error: { co
 | GET | `/api/auth/me` | optional | `{user}` or `{user:null}` |
 | GET | `/api/users` | user | People directory |
 | PATCH | `/api/users/me` · `/api/users/me/presence` | user | Profile/preferences · presence (+focus preset) |
+| POST | `/api/users/me` | user | Change password (current + new; wrong current 401, weak/same 400) |
 | GET/POST | `/api/teams` | user | My teams · create team |
 | GET/PATCH | `/api/teams/:id` | member/owner | Team detail · edit |
 | POST | `/api/teams/:id/join` · `/leave` | user/member | Join public team · leave |
@@ -143,4 +144,4 @@ Envelope: success `{ ok: true, data, meta? }`, failure `{ ok: false, error: { co
 - Mentions match by first/full name substring; no autocomplete dropdown.
 - File "download" is intentionally a no-op toast explaining the simulation.
 - Meeting join does not enforce time windows; anyone invited can join anytime (presence demo).
-- Single workspace; no multi-tenancy, SSO, or password reset flow.
+- Single workspace; no multi-tenancy, SSO, or password-reset flow (signed-in users can change their password in Settings).

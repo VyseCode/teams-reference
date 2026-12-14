@@ -13,6 +13,7 @@ Ticked only when verified end-to-end (API + UI + seed + test/smoke).
 | 3 | Session boot | User | GET /me returns {user:null} 200 when anon | GET /api/auth/me | app shell gate | never 401 on /me | 0 |
 | 4 | Presence status | User | Pick Available/Busy/DoNotDisturb/Away/Offline | PATCH /api/users/me/presence | avatar menu, dots everywhere | invalid enum 400 | 1 |
 | 5 | Profile edit | User | Name/title/bio/status message | PATCH /api/users/me | Settings → Profile | empty PATCH 400, locked fields 400 | 1 |
+| 5b | Change password | User | Current + new password → rehash (cost 12) | POST /api/users/me | Settings → Presence tab | wrong current 401, weak/same-as-current 400 | 1 |
 | 6 | Create team | User | Name+desc+privacy → owner membership | POST /api/teams, Team+Member | Teams view, modal | dup name in workspace 409 | 0 |
 | 7 | Join team | Member | Browse my teams / join by id from search | POST /api/teams/:id/join | Teams view | already member 409, private team hidden 404 | 1 |
 | 8 | Leave team | Member | Leave; owner must transfer or team stays | POST /api/teams/:id/leave | team menu | owner leave blocked 403 | 1 |
@@ -82,5 +83,5 @@ Ticked only when verified end-to-end (API + UI + seed + test/smoke).
 ## Verification status
 
 All 55 rows verified end-to-end against the production build on port 4021:
-unit tests (33), HTTP smoke matrix (82 assertions), cookie-jar curl flows
+unit tests (36), HTTP smoke matrix (88 assertions), cookie-jar curl flows
 (login → teams/chats/activity/search), and idempotent double-seed.
